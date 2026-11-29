@@ -64,15 +64,11 @@ def send_to_wechat(bonds):
 
     url = f"https://sctapi.ftqq.com/{server_key}.send"
 
-    if not bonds:
-        title = "📅 今日无可申购新债"
-        content = "今天没有可申购的新债。"
-    else:
-        title = "📅 今日可申购新债"
-        content = "\n".join(
-            [f"🔹 **{bond['SECURITY_NAME_ABBR']}**（{bond['SECURITY_CODE']}） - 申购日期: {bond['PUBLIC_START_DATE']}  - 信用评级: {bond['RATING']}"
-             for bond in bonds]
-        )
+    title = "📅 今日可申购新债"
+    content = "\n".join(
+        [f"🔹 **{bond['SECURITY_NAME_ABBR']}**（{bond['SECURITY_CODE']}） - 申购日期: {bond['PUBLIC_START_DATE']}  - 信用评级: {bond['RATING']}"
+         for bond in bonds]
+    )
 
     payload = {"title": title, "desp": content}
     response = requests.post(url, data=payload)
@@ -86,7 +82,6 @@ if __name__ == "__main__":
     bonds_to_send = [bond for bond in bonds if str(bond['PUBLIC_START_DATE']) == today_date]
 
     if bonds_to_send:
-        send_to_wechat(bonds_to_send)  # 发送符合条件的债券推送
+        send_to_wechat(bonds_to_send)  # 仅当有可申购新债时才推送
     else:
-        print(f"今天没有申购的新债 ({today_date})")
-        send_to_wechat([])  # 无债时也推送一条提醒（函数内已有对应文案）
+        print(f"今天没有申购的新债 ({today_date})，不推送")
